@@ -1,30 +1,30 @@
 # use-gemini-neon
 
-Lets your coding agent hand work to **Gemini's Neon model** in the Gemini web app, and get the result back. Neon gets full access to your machine through [fatypc](https://github.com/Wizhill05/fatypc), so it can do more than review: it can read and write files, run commands and build things.
+A coding-agent skill that delegates reviews, research, and builds to **Gemini's Neon model** in the Gemini web app, using [fatypc](https://github.com/Wizhill05/fatypc) for direct machine access.
 
 ## Why
 
-This is most useful if you have a free Google AI Pro account and can use Neon in the Gemini app but not in Antigravity. The model is there in the chat UI, but your coding tools can't reach it. This skill closes that gap: your agent writes the task, a small bridge drives a Gemini chat for it, and Neon works on your machine through the MCP connector.
+Useful when you have Neon in the Gemini web app (for example via a free Google AI Pro account) but not in your coding tools. Your agent writes a task, the `ask-gemini` bridge drives a Gemini chat, and Neon works on your machine through the MCP connector.
 
 ## What you can use it for
 
-- A second-opinion **code review** of the current changes (Neon runs git and reads the surrounding code itself).
-- **Research and analysis** of a project: architecture, a bug hunt, a plan.
-- **Writing, editing and building**: scaffold a tool, implement a feature, run the tests and fix what breaks.
+- **Second-opinion code reviews** (Neon runs git and inspects surrounding code itself).
+- **Research and analysis** (architecture, debugging, implementation plans).
+- **Writing, editing, and building** (scaffolding, features, running tests, fixing failures).
 
-## Things to know
+## Security and visibility
 
-- **Neon's work does not show up in your agent's UI.** It runs in a Chrome tab, not in your session. In T3 Code, for example, there is no thread or tool-call stream for it. The agent only sees the answer file Neon hands back and whatever Neon left on disk, so the skill has the agent check the result itself and give you the chat URL.
-- **It has real access.** In full mode Neon can read and write anything your user account can. The skill only lets it change files when the request says so, and the build template names the folder it may touch. Read the [fatypc security notes](https://github.com/Wizhill05/fatypc#security) and consider a VM or a separate user account.
-- Everything Neon reads goes to Google as part of the chat.
+- **Runs outside your agent UI:** Neon works in a Chrome tab, so there is no tool-call stream or edit card in your agent session. The skill instructs your agent to verify Neon's output on disk and return the chat URL.
+- **Real machine access:** In full mode, Neon can read and write anything your user account can. Read the [fatypc security notes](https://github.com/Wizhill05/fatypc#security) and prefer a VM or dedicated user account.
+- **Data sent to Google:** Everything Neon reads is sent to Google as part of the chat.
 
 ## Requirements
 
-- A Google account with Neon in the Gemini web app, and Gemini's custom connector (MCP) support
-- Linux (the server uses systemd user services and bubblewrap)
-- A stable public https URL for the server (a tunnel such as Cloudflare's is fine)
-- Chrome or Chromium, and [agent-browser](https://www.npmjs.com/package/agent-browser) (`npm install -g agent-browser`)
-- A coding agent that loads `SKILL.md` skills, such as Claude Code
+- A Google account with Neon and custom MCP connector support in the Gemini web app
+- Linux with systemd user services, `uv`, and `bubblewrap`
+- A stable public HTTPS URL reaching fatypc (e.g. a Cloudflare tunnel)
+- Chrome or Chromium and [agent-browser](https://www.npmjs.com/package/agent-browser) (`npm install -g agent-browser`)
+- A coding agent that loads `SKILL.md` skills (e.g. Claude Code, Oh My Pi)
 
 ## Install
 
@@ -36,18 +36,8 @@ cp -r use-gemini-neon ~/.claude/skills/
 cp -r use-gemini-neon ~/.omp/agent/skills/
 ```
 
-Then ask your agent to use Gemini Neon. The first time, it finds that `ask-gemini` isn't installed and walks you through setup. The steps, which `SKILL.md` spells out in full:
+Then ask your agent to use Gemini Neon. On first run, it detects that `ask-gemini` is missing and walks you through setup.
 
-1. Install and start **fatypc** ([setup guide](https://github.com/Wizhill05/fatypc#quick-start)) and expose it at a public https URL.
-2. Add it in Gemini as a custom connector (`https://<your-host>/mcp`), name it `Fatypc`, and set its tools to "Always allow".
-3. Install `agent-browser` and the bridge (`fatypc/bridge/install.sh`).
-4. Sign in to Google once in the bridge's Chrome profile.
-5. Run the smoke test from the skill.
+## Skill reference
 
-## Fitting it to your setup
-
-How the bridge reaches a browser is configurable with environment variables: the Chrome executable and profile (so you can reuse a profile you're already signed in to), the debugging port (to attach to a Chrome that is already running), the display for headless machines, the Google account, and the connector name. If your agent already has its own way to drive a logged-in browser, `ask-gemini --print-prompt` prints the exact prompt so the agent can paste it into Gemini itself and then wait for the answer file. The table and the manual procedure are in the "Adapting to your setup" section of [`SKILL.md`](SKILL.md).
-
-## Files
-
-- [`SKILL.md`](SKILL.md): the skill itself, including setup, the request templates for reviews and builds, and troubleshooting.
+See [`SKILL.md`](SKILL.md) for the setup checklist, `GEMINI_*` browser configuration and `--print-prompt` workflow, command flags, and review/build templates.
