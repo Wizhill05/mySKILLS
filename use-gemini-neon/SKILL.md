@@ -1,11 +1,11 @@
 ---
 name: use-gemini-neon
-description: Hand a task to Gemini's Neon model in the Gemini web app and get its answer back. Neon has full access to the machine through the fatmpc-mcp connector, so it can read and write files, run commands and build things, not only review code. Use it for second-opinion code reviews, plans, research and analysis, or builds, when the user asks for Gemini or Neon (or the user's own agent config says to). Its work does not show up in the agent's UI. Includes first-time setup.
+description: Hand a task to Gemini's Neon model in the Gemini web app and get its answer back. Neon has full access to the machine through the fatypc connector, so it can read and write files, run commands and build things, not only review code. Use it for second-opinion code reviews, plans, research and analysis, or builds, when the user asks for Gemini or Neon (or the user's own agent config says to). Its work does not show up in the agent's UI. Includes first-time setup.
 ---
 
 # Use Gemini Neon
 
-Sends a task to Gemini's Neon model in a new chat in a Chrome the bridge controls, and returns its answer. Neon works through the [fatmpc-mcp](https://github.com/Wizhill05/fatmpc-mcp) server, so it acts directly on this machine. It is useful when the user has access to Neon in the Gemini app (for example through a free Google AI Pro account) but not in their coding tools.
+Sends a task to Gemini's Neon model in a new chat in a Chrome the bridge controls, and returns its answer. Neon works through the [fatypc](https://github.com/Wizhill05/fatypc) server, so it acts directly on this machine. It is useful when the user has access to Neon in the Gemini app (for example through a free Google AI Pro account) but not in their coding tools.
 
 ## When to use it
 
@@ -16,13 +16,13 @@ Sends a task to Gemini's Neon model in a new chat in a Chrome the bridge control
 
 ## What Neon can do
 
-fatmpc-mcp gives Gemini eight tools: `list_files`, `read_file`, `search`, `write_file`, `edit_file`, `run_command`, `start_background` and `stop_background`. In practice:
+fatypc gives Gemini eight tools: `list_files`, `read_file`, `search`, `write_file`, `edit_file`, `run_command`, `start_background` and `stop_background`. In practice:
 
 - **Read anything on the machine.** The whole filesystem is visible, not only the project folder.
 - **Write and edit files.** Same reach: any path the user account can write.
 - **Run shell commands** with network access: git, package managers, compilers, test runners, curl, scripts. No sudo. A command is limited to 10 minutes, but `start_background` keeps dev servers and watchers running.
 - **Build things.** It can scaffold a project, install dependencies, write code, run it and fix it.
-- **Off limits:** the fatmpc-mcp folder and `~/.cloudflared` are hidden, and `~/.ssh`, `~/.config/systemd` and the shell startup files are read-only. The user can protect more paths with `FATMPC_HIDDEN` and `FATMPC_READONLY`.
+- **Off limits:** the fatypc folder and `~/.cloudflared` are hidden, and `~/.ssh`, `~/.config/systemd` and the shell startup files are read-only. The user can protect more paths with `FATYPC_HIDDEN` and `FATYPC_READONLY`.
 
 If the server runs in sandboxed mode instead (one folder, optional network), Neon only sees that folder.
 
@@ -35,18 +35,18 @@ Two things to keep in mind:
 
 Check first: `command -v ask-gemini`. If it prints a path, setup is done; skip to [Steps](#steps). If not, work through this list. Do the parts you can do yourself, and ask the user for the parts only they can do (marked **user**).
 
-1. **Run the fatmpc-mcp server.** Follow the [README](https://github.com/Wizhill05/fatmpc-mcp#quick-start). In short:
+1. **Run the fatypc server.** Follow the [README](https://github.com/Wizhill05/fatypc#quick-start). In short:
    ```bash
-   git clone https://github.com/Wizhill05/fatmpc-mcp.git && cd fatmpc-mcp
+   git clone https://github.com/Wizhill05/fatypc.git && cd fatypc
    ./install.sh https://<public-host>            # full access; add a folder path for sandboxed mode
    ```
    It needs `uv`, `bubblewrap` and systemd user services. **user:** decide how the machine gets a stable public https URL (a Cloudflare named tunnel on their own domain is what the README walks through; any tunnel works) and read the security section, since this is whole-machine access.
-2. **Add the connector in Gemini.** **user:** in the Gemini web app, go to Settings → Connectors (`gemini.google.com/u/<n>/customize/connectors`), add a custom app with the URL `https://<public-host>/mcp`, and enter the passphrase on the login page that opens (`./run.sh passphrase` in the fatmpc-mcp folder prints it). Name it **Fatmpc Mcp** (or set `GEMINI_APP_NAME` to whatever name they chose). Set its tools to "Always allow" so unattended runs don't stall on permission prompts. The account needs Neon in its model picker.
+2. **Add the connector in Gemini.** **user:** in the Gemini web app, go to Settings → Connectors (`gemini.google.com/u/<n>/customize/connectors`), add a custom app with the URL `https://<public-host>/mcp`, and enter the passphrase on the login page that opens (`./run.sh passphrase` in the fatypc folder prints it). Name it **Fatypc** (or set `GEMINI_APP_NAME` to whatever name they chose). Set its tools to "Always allow" so unattended runs don't stall on permission prompts. The account needs Neon in its model picker.
 3. **Install the browser tooling.**
    - Chrome or Chromium: `command -v google-chrome chromium`.
    - [agent-browser](https://www.npmjs.com/package/agent-browser), which the bridge uses to drive Chrome: `npm install -g agent-browser`.
-4. **Install the bridge** from the fatmpc-mcp folder: `(cd bridge && ./install.sh)`. It puts `ask-gemini` and `gemini-inbox` in `/usr/local/bin` as root-owned files (sudo). `PREFIX=~/.local/bin ./install.sh` installs without sudo, but then Gemini can edit those files in full-access mode.
-5. **Sign in to Google once** in the bridge's Chrome. **user:** start the browser the bridge will use, with `google-chrome --user-data-dir=$HOME/.config/fatmpc-mcp/chrome-profile https://gemini.google.com` (adjust the executable and profile to match `GEMINI_CHROME` and `GEMINI_CHROME_PROFILE`), sign in with the Google account that has Neon, then close it. The login stays in that profile. A headless machine needs a way to see the browser once (VNC, a remote desktop, or a virtual display).
+4. **Install the bridge** from the fatypc folder: `(cd bridge && ./install.sh)`. It puts `ask-gemini` and `gemini-inbox` in `/usr/local/bin` as root-owned files (sudo). `PREFIX=~/.local/bin ./install.sh` installs without sudo, but then Gemini can edit those files in full-access mode.
+5. **Sign in to Google once** in the bridge's Chrome. **user:** start the browser the bridge will use, with `google-chrome --user-data-dir=$HOME/.config/fatypc/chrome-profile https://gemini.google.com` (adjust the executable and profile to match `GEMINI_CHROME` and `GEMINI_CHROME_PROFILE`), sign in with the Google account that has Neon, then close it. The login stays in that profile. A headless machine needs a way to see the browser once (VNC, a remote desktop, or a virtual display).
 6. **Set the configuration** (see the table below) in the shell profile or wherever your agent's environment is set. Usually only `GEMINI_ACCOUNT` is worth setting, plus `GEMINI_DISPLAY` on a headless machine.
 7. **Smoke test**, in an empty scratch folder:
    ```bash
@@ -62,13 +62,13 @@ The defaults assume `ask-gemini` starts its own Chrome with a dedicated profile 
 | Variable | Default | Use it to |
 |---|---|---|
 | `GEMINI_ACCOUNT` | browser's default account | Pin the Google account. The run stops if Gemini shows another one. |
-| `GEMINI_CHROME_PROFILE` | `~/.config/fatmpc-mcp/chrome-profile` | Reuse a Chrome profile you're already signed in to. Only one Chrome can own a profile, so close it first or point at the one that's running. |
+| `GEMINI_CHROME_PROFILE` | `~/.config/fatypc/chrome-profile` | Reuse a Chrome profile you're already signed in to. Only one Chrome can own a profile, so close it first or point at the one that's running. |
 | `GEMINI_CDP_PORT` | `9226` | Attach to a Chrome that is already running with remote debugging on this port. If something answers on the port, `ask-gemini` reuses it instead of starting Chrome. |
 | `GEMINI_CHROME` | first of `google-chrome`, `chromium`, … | Pick the executable. |
 | `GEMINI_CHROME_ARGS` | none | Extra Chrome flags (proxy, `--no-sandbox` if a container needs it). |
 | `GEMINI_DISPLAY` | not set | The X display for a headed Chrome on a headless machine, such as `:99`. |
 | `GEMINI_AGENT_BROWSER` | `agent-browser` | The agent-browser command, if it's installed elsewhere or wrapped. |
-| `GEMINI_APP_NAME` | `Fatmpc Mcp` | The connector's name in Gemini. |
+| `GEMINI_APP_NAME` | `Fatypc` | The connector's name in Gemini. |
 | `GEMINI_STRIP_PROXY` | off | `1` removes `http_proxy`-style variables from the browser processes. |
 
 If your agent has its own native way to reach a browser session (a browser MCP, a computer-use tool, a logged-in profile you already manage), you can use that instead of the bundled driver:
@@ -184,9 +184,9 @@ Answer format:
 ## Troubleshooting
 
 - **`Gemini opened as <other account>`:** the Chrome profile isn't signed in to `GEMINI_ACCOUNT`. Sign in, or change the variable.
-- **`Chrome didn't come up on the debugging port`:** check `GEMINI_CHROME`, `GEMINI_DISPLAY` (a headed Chrome needs a display), and the log `fatmpc-chrome.log` in the temp folder. Another Chrome may already own the profile.
+- **`Chrome didn't come up on the debugging port`:** check `GEMINI_CHROME`, `GEMINI_DISPLAY` (a headed Chrome needs a display), and the log `fatypc-chrome.log` in the temp folder. Another Chrome may already own the profile.
 - **Stops while picking the model, mode or connector:** Gemini's interface changed, or the connector name doesn't match `GEMINI_APP_NAME`. See "Adapting to your setup".
-- **Gemini says it has no tools ("0 tool calls remaining"):** `ask-gemini` retries once in a new chat. This usually happens on the first use after the fatmpc-mcp server restarts: Gemini reuses a stale MCP session, reconnects without its token and loses the connector for that turn. If both attempts fail, run the task once more before concluding Gemini is rate-limited (exit code `3`).
+- **Gemini says it has no tools ("0 tool calls remaining"):** `ask-gemini` retries once in a new chat. This usually happens on the first use after the fatypc server restarts: Gemini reuses a stale MCP session, reconnects without its token and loses the connector for that turn. If both attempts fail, run the task once more before concluding Gemini is rate-limited (exit code `3`).
 - **Stalls on a permission prompt:** `ask-gemini` clicks "Allow once". If that keeps happening, set the connector's tools to "Always allow" in Gemini's connector settings.
 - **Neon's tool calls are limited per chat**, so a large build may not finish in one go. Ask it to say what's left, then continue with a follow-up (`--window`) or a new chat that starts from the files already on disk.
 

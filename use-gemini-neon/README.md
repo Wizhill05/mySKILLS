@@ -1,6 +1,6 @@
 # use-gemini-neon
 
-Lets your coding agent hand work to **Gemini's Neon model** in the Gemini web app, and get the result back. Neon gets full access to your machine through [fatmpc-mcp](https://github.com/Wizhill05/fatmpc-mcp), so it can do more than review: it can read and write files, run commands and build things.
+Lets your coding agent hand work to **Gemini's Neon model** in the Gemini web app, and get the result back. Neon gets full access to your machine through [fatypc](https://github.com/Wizhill05/fatypc), so it can do more than review: it can read and write files, run commands and build things.
 
 ## Why
 
@@ -15,7 +15,7 @@ This is most useful if you have a free Google AI Pro account and can use Neon in
 ## Things to know
 
 - **Neon's work does not show up in your agent's UI.** It runs in a Chrome tab, not in your session. In T3 Code, for example, there is no thread or tool-call stream for it. The agent only sees the answer file Neon hands back and whatever Neon left on disk, so the skill has the agent check the result itself and give you the chat URL.
-- **It has real access.** In full mode Neon can read and write anything your user account can. The skill only lets it change files when the request says so, and the build template names the folder it may touch. Read the [fatmpc-mcp security notes](https://github.com/Wizhill05/fatmpc-mcp#security) and consider a VM or a separate user account.
+- **It has real access.** In full mode Neon can read and write anything your user account can. The skill only lets it change files when the request says so, and the build template names the folder it may touch. Read the [fatypc security notes](https://github.com/Wizhill05/fatypc#security) and consider a VM or a separate user account.
 - Everything Neon reads goes to Google as part of the chat.
 
 ## Requirements
@@ -38,9 +38,9 @@ cp -r use-gemini-neon ~/.omp/agent/skills/
 
 Then ask your agent to use Gemini Neon. The first time, it finds that `ask-gemini` isn't installed and walks you through setup. The steps, which `SKILL.md` spells out in full:
 
-1. Install and start **fatmpc-mcp** ([setup guide](https://github.com/Wizhill05/fatmpc-mcp#quick-start)) and expose it at a public https URL.
-2. Add it in Gemini as a custom connector (`https://<your-host>/mcp`), name it `Fatmpc Mcp`, and set its tools to "Always allow".
-3. Install `agent-browser` and the bridge (`fatmpc-mcp/bridge/install.sh`).
+1. Install and start **fatypc** ([setup guide](https://github.com/Wizhill05/fatypc#quick-start)) and expose it at a public https URL.
+2. Add it in Gemini as a custom connector (`https://<your-host>/mcp`), name it `Fatypc`, and set its tools to "Always allow".
+3. Install `agent-browser` and the bridge (`fatypc/bridge/install.sh`).
 4. Sign in to Google once in the bridge's Chrome profile.
 5. Run the smoke test from the skill.
 
