@@ -7,7 +7,7 @@ A collection of custom skills, plugins, and slash commands for [Oh My Pi (OMP)](
 | Skill / Command | Description | Directory |
 |---|---|---|
 | **`/html` (`html`)** | Structured, minimalist dark-gray HTML implementation plans, architecture designs, reviews, and interactive decision trees with large Mermaid diagrams and tables. | [`html/`](./html) |
-| **`use-gemini-neon`** | Hand reviews, research and builds to Gemini's Neon model in the Gemini web app, with full access to your machine through [fatypc](https://github.com/Wizhill05/fatypc). Useful if you have a free AI Pro account with Neon in the Gemini app but not in Antigravity. Includes first-time setup. | [`use-gemini-neon/`](./use-gemini-neon) |
+| **`agy-at-home`** | Hand reviews, research, and builds to the Gemini web app's Deeper analysis model, with direct access to your machine through [AGY at Home](https://github.com/Wizhill05/agy-at-home). Useful when you have Deeper analysis in the Gemini web app but not in your coding tools. Includes first-time setup. | [`agy-at-home/`](./agy-at-home) |
 
 ---
 
@@ -26,5 +26,5 @@ cp html/commands/html.md ~/.omp/agent/commands/
 Skills that are plain `SKILL.md` folders also work in Claude Code:
 
 ```bash
-cp -r use-gemini-neon ~/.claude/skills/
+cp -r agy-at-home ~/.claude/skills/
 ```
